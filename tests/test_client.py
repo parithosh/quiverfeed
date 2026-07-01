@@ -191,6 +191,45 @@ def test_fetch_accepts_data_envelope_response(tmp_path):
     assert "available_at" in df.columns
 
 
+def test_fetch_accepts_ownership_envelope_response(tmp_path):
+    # top_shareholders wraps rows under "ownership" rather than "data".
+    c = client(
+        tmp_path,
+        [FakeResponse({"ownership": [{"Filer": "Vanguard", "Shares": 100}]})],
+    )
+
+    df = c.fetch("top_shareholders", ticker="AAPL")
+
+    assert len(df) == 1
+    assert df.iloc[0]["Filer"] == "Vanguard"
+
+
+def test_sec13f_maps_report_period_and_filing_date(tmp_path):
+    row = {
+        "ReportPeriod": "2024-03-31",
+        "Date": "2024-05-15",
+        "Ticker": "AAPL",
+        "Shares": 1000,
+    }
+    c = client(tmp_path, [FakeResponse([row])])
+
+    df = c.fetch("sec13f", page_size=10)
+
+    assert df.iloc[0]["event_time"] == pd.Timestamp("2024-03-31", tz="UTC")
+    assert df.iloc[0]["available_at"] == pd.Timestamp("2024-05-15", tz="UTC")
+
+
+def test_quiver_news_maps_lowercase_time(tmp_path):
+    row = {"time": "2024-06-01T12:00:00Z", "Headline": "Example", "Ticker": "AAPL"}
+    c = client(tmp_path, [FakeResponse({"data": [row]})])
+
+    df = c.fetch("quiver_news", page_size=10)
+
+    assert "event_time" in df.columns
+    assert "available_at" not in df.columns
+    assert df.iloc[0]["event_time"] == pd.Timestamp("2024-06-01T12:00:00Z", tz="UTC")
+
+
 def test_fetch_paginates_until_short_page(tmp_path):
     c = client(
         tmp_path,

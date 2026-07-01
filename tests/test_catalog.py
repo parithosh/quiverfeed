@@ -158,6 +158,87 @@ def test_catalog_corrections_for_non_hobbyist_datasets():
     assert DATASETS["bill_summaries"].plan == "tier1_enterprise"
 
 
+def test_catalog_covers_mcp_public_surface():
+    expected = {
+        "sec13f": ("/beta/live/sec13f", "tier2", "ReportPeriod", "Date"),
+        "sec13f_changes": (
+            "/beta/live/sec13fchanges",
+            "tier2",
+            "ReportPeriod",
+            "Date",
+        ),
+        "patents_historical": (
+            "/beta/historical/allpatents/{ticker}",
+            "tier2",
+            "Date",
+            None,
+        ),
+        "patents_live": ("/beta/live/allpatents", "tier2", "Date", None),
+        "patent_drift": ("/beta/live/patentdrift", "tier2", None, None),
+        "patent_momentum": ("/beta/live/patentmomentum", "tier2", None, None),
+        "executive_compensation": (
+            "/beta/historical/executivecompensation/{ticker}",
+            "tier2",
+            None,
+            None,
+        ),
+        "quiver_news": ("/beta/live/quivernews", "tier2", "time", None),
+        "political_beta_live": ("/beta/live/politicalbeta", "tier2", None, None),
+        "political_beta_historical": (
+            "/beta/historical/politicalbeta/{ticker}",
+            "tier2",
+            None,
+            None,
+        ),
+        "political_beta_bulk": ("/beta/bulk/politicalbeta", "tier2", None, None),
+        "corporate_donors_historical": (
+            "/beta/historical/corporatedonors/{ticker}",
+            "hobbyist",
+            "TransactionDate",
+            "Uploaded",
+        ),
+        "top_shareholders": (
+            "/beta/live/topshareholders/{ticker}",
+            "tier2",
+            None,
+            None,
+        ),
+        "legislation": ("/beta/live/legislation", "tier1_enterprise", None, None),
+    }
+
+    for name, (path, plan, event_col, disclosure_col) in expected.items():
+        dataset = DATASETS[name]
+        assert dataset.path == path
+        assert dataset.plan == plan
+        assert dataset.event_col == event_col
+        assert dataset.disclosure_col == disclosure_col
+
+
+def test_top_shareholders_declares_ownership_envelope():
+    assert DATASETS["top_shareholders"].envelope_key == "ownership"
+
+
+def test_expanded_dataset_aliases_resolve():
+    aliases = {
+        "institutional_holdings": "sec13f",
+        "13f": "sec13f",
+        "sec13fchanges": "sec13f_changes",
+        "patents": "patents_historical",
+        "allpatents": "patents_historical",
+        "recent_patents": "patents_live",
+        "exec_comp": "executive_compensation",
+        "quivernews": "quiver_news",
+        "quiver_newsfeed": "quiver_news",
+        "politicalbeta": "political_beta_live",
+        "donors_by_ticker": "corporate_donors_historical",
+        "topshareholders": "top_shareholders",
+        "congress_legislation": "legislation",
+    }
+    for alias, canonical in aliases.items():
+        assert get_dataset(alias) is DATASETS[canonical]
+        assert resolve_dataset_name(alias) == canonical
+
+
 def test_new_dataset_aliases_resolve_to_canonical_entries():
     aliases = {
         "corporatedonors": "corporate_donors",
