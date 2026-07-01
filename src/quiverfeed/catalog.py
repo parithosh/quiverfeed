@@ -21,6 +21,7 @@ class Dataset:
     stripped_params: tuple[str, ...] = ()
     default_params: tuple[tuple[str, ParamValue], ...] = ()
     max_page_size: int | None = None
+    envelope_key: str | None = None
     param_safety_note: str = ""
     ttl_hours: int | None = None
     notes: str = ""
@@ -202,6 +203,218 @@ _DATASETS: dict[str, Dataset] = {
             "Recent congressional bill summaries. The current OpenAPI schema "
             "tags this endpoint Tier 1 plus enterprise/internal, so it is not "
             "included in the normal Hobbyist canary set."
+        ),
+    ),
+    "legislation": Dataset(
+        name="legislation",
+        path="/beta/live/legislation",
+        plan="tier1_enterprise",
+        event_col=None,
+        disclosure_col=None,
+        aliases=("congress_legislation",),
+        paginated=False,
+        notes=(
+            "Recent congressional legislation. Tagged Tier 1 plus "
+            "enterprise/internal by the current OpenAPI schema. The response "
+            "date column has not been verified against a live entitled "
+            "response, so no PIT columns are added yet; run diagnose() with a "
+            "token that can reach it to confirm the date column."
+        ),
+    ),
+    "sec13f": Dataset(
+        name="sec13f",
+        path="/beta/live/sec13f",
+        plan="tier2",
+        event_col="ReportPeriod",
+        disclosure_col="Date",
+        aliases=("institutional_holdings", "sec_13f", "13f", "sec13f_holdings"),
+        notes=(
+            "SEC 13F institutional holdings. ReportPeriod is the holdings "
+            "as-of period (event); Date is when the 13F was filed and became "
+            "public (disclosure). Tagged Tier 2 (Trader+) by the current "
+            "OpenAPI schema."
+        ),
+    ),
+    "sec13f_changes": Dataset(
+        name="sec13f_changes",
+        path="/beta/live/sec13fchanges",
+        plan="tier2",
+        event_col="ReportPeriod",
+        disclosure_col="Date",
+        aliases=(
+            "sec13fchanges",
+            "institutional_holdings_changes",
+            "13f_changes",
+        ),
+        notes=(
+            "Period-over-period changes in SEC 13F institutional holdings. "
+            "ReportPeriod is the holdings as-of period (event); Date is the "
+            "filing date (disclosure). Tagged Tier 2 (Trader+)."
+        ),
+    ),
+    "patents_historical": Dataset(
+        name="patents_historical",
+        path="/beta/historical/allpatents/{ticker}",
+        plan="tier2",
+        event_col="Date",
+        disclosure_col=None,
+        aliases=("patents", "allpatents", "patents_by_ticker"),
+        paginated=False,
+        notes=(
+            "Patents granted to the given ticker. Date is the grant/"
+            "publication date, modeled as event_time; no separate disclosure "
+            "date is advertised. Requires ticker=... as a path parameter. "
+            "Tagged Tier 2 (Trader+)."
+        ),
+    ),
+    "patents_live": Dataset(
+        name="patents_live",
+        path="/beta/live/allpatents",
+        plan="tier2",
+        event_col="Date",
+        disclosure_col=None,
+        aliases=("allpatents_live", "recent_patents"),
+        paginated=False,
+        notes=(
+            "Recently granted patents across all companies (max ~30 day "
+            "range). Date is the grant/publication date, modeled as "
+            "event_time. Tagged Tier 2 (Trader+)."
+        ),
+    ),
+    "patent_drift": Dataset(
+        name="patent_drift",
+        path="/beta/live/patentdrift",
+        plan="tier2",
+        event_col=None,
+        disclosure_col=None,
+        aliases=("patentdrift",),
+        paginated=False,
+        notes=(
+            "Patent drift metric for all tickers. The response date column "
+            "has not been verified against a live entitled response, so no "
+            "PIT columns are added yet; run diagnose() with an entitled token "
+            "to confirm. Tagged Tier 2 (Trader+)."
+        ),
+    ),
+    "patent_momentum": Dataset(
+        name="patent_momentum",
+        path="/beta/live/patentmomentum",
+        plan="tier2",
+        event_col=None,
+        disclosure_col=None,
+        aliases=("patentmomentum",),
+        paginated=False,
+        notes=(
+            "Patent momentum metric for all tickers. The response date column "
+            "has not been verified against a live entitled response, so no "
+            "PIT columns are added yet; run diagnose() with an entitled token "
+            "to confirm. Tagged Tier 2 (Trader+)."
+        ),
+    ),
+    "executive_compensation": Dataset(
+        name="executive_compensation",
+        path="/beta/historical/executivecompensation/{ticker}",
+        plan="tier2",
+        event_col=None,
+        disclosure_col=None,
+        aliases=("exec_comp", "executivecompensation"),
+        notes=(
+            "SEC executive compensation disclosures for the given ticker. "
+            "Requires ticker=... as a path parameter. The official client "
+            "parses no date column and the raw column casing (e.g. Year / "
+            "filing date) is unverified, so no PIT columns are added yet; run "
+            "diagnose() with an entitled token to confirm. Tagged Tier 2."
+        ),
+    ),
+    "quiver_news": Dataset(
+        name="quiver_news",
+        path="/beta/live/quivernews",
+        plan="tier2",
+        event_col="time",
+        disclosure_col=None,
+        aliases=("quivernews", "news", "newsfeed", "quiver_newsfeed"),
+        notes=(
+            "Curated Quiver newsfeed. The publish timestamp is the lowercase "
+            "'time' column, modeled as event_time (a published article is "
+            "public when it appears). Tagged Tier 2 (Trader+)."
+        ),
+    ),
+    "political_beta_live": Dataset(
+        name="political_beta_live",
+        path="/beta/live/politicalbeta",
+        plan="tier2",
+        event_col=None,
+        disclosure_col=None,
+        aliases=("politicalbeta", "political_beta"),
+        paginated=False,
+        notes=(
+            "Current Political Beta values for all companies. The official "
+            "client parses no date column, so the response date column is "
+            "unverified and no PIT columns are added yet; run diagnose() with "
+            "an entitled token to confirm. Tagged Tier 2 (Trader+)."
+        ),
+    ),
+    "political_beta_historical": Dataset(
+        name="political_beta_historical",
+        path="/beta/historical/politicalbeta/{ticker}",
+        plan="tier2",
+        event_col=None,
+        disclosure_col=None,
+        aliases=("politicalbeta_by_ticker", "political_beta_by_ticker"),
+        paginated=False,
+        notes=(
+            "Historical Political Beta values for the given ticker. Requires "
+            "ticker=... as a path parameter. Date column unverified, so no "
+            "PIT columns are added yet. Tagged Tier 2 (Trader+)."
+        ),
+    ),
+    "political_beta_bulk": Dataset(
+        name="political_beta_bulk",
+        path="/beta/bulk/politicalbeta",
+        plan="tier2",
+        event_col=None,
+        disclosure_col=None,
+        aliases=("politicalbeta_bulk",),
+        paginated=False,
+        notes=(
+            "Full live and historical Political Beta values for all "
+            "companies. Date column unverified, so no PIT columns are added "
+            "yet. Tagged Tier 2 (Trader+)."
+        ),
+    ),
+    "corporate_donors_historical": Dataset(
+        name="corporate_donors_historical",
+        path="/beta/historical/corporatedonors/{ticker}",
+        plan="hobbyist",
+        event_col="TransactionDate",
+        disclosure_col="Uploaded",
+        aliases=(
+            "corporatedonors_historical",
+            "donors_by_ticker",
+            "corporate_donors_by_ticker",
+        ),
+        notes=(
+            "PAC donations from a company to politicians, filtered by ticker. "
+            "Same shape as the bulk corporate_donors feed: TransactionDate is "
+            "the contribution date; Uploaded is the public/ingestion date. "
+            "Requires ticker=... as a path parameter."
+        ),
+    ),
+    "top_shareholders": Dataset(
+        name="top_shareholders",
+        path="/beta/live/topshareholders/{ticker}",
+        plan="tier2",
+        event_col=None,
+        disclosure_col=None,
+        aliases=("topshareholders", "shareholders"),
+        paginated=False,
+        envelope_key="ownership",
+        notes=(
+            "Top shareholders (direct and derivative) for the given ticker. "
+            "Requires ticker=... as a path parameter. The response wraps rows "
+            "under an 'ownership' key rather than 'data'. This is a live "
+            "snapshot with no advertised date column, so no PIT columns are "
+            "added. Tagged Tier 2 (Trader+)."
         ),
     ),
 }

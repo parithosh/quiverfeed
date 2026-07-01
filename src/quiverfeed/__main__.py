@@ -122,6 +122,7 @@ def cmd_datasets(args: argparse.Namespace) -> int:
                 "paginated": d.paginated,
                 "stripped_params": list(d.stripped_params),
                 "max_page_size": d.max_page_size,
+                "envelope_key": d.envelope_key,
                 "param_safety_note": d.param_safety_note,
                 "notes": d.notes,
             }

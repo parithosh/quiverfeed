@@ -555,8 +555,14 @@ class Client:
             payload = response.json()
             if isinstance(payload, list):
                 return _ensure_rows(dataset.name, payload)
-            if isinstance(payload, dict) and isinstance(payload.get("data"), list):
-                return _ensure_rows(dataset.name, payload["data"])
+            if isinstance(payload, dict):
+                if isinstance(payload.get("data"), list):
+                    return _ensure_rows(dataset.name, payload["data"])
+                # A few endpoints wrap rows under a non-standard key (e.g.
+                # topshareholders → {"ownership": [...]}); the catalog names it.
+                key = dataset.envelope_key
+                if key and isinstance(payload.get(key), list):
+                    return _ensure_rows(dataset.name, payload[key])
 
             raise ResponseShapeError(dataset.name, type(payload).__name__)
 

@@ -130,6 +130,19 @@ quiverfeed.resolve("govcontracts")  # "gov_contracts_historical"
 
 Truly unknown datasets raise `UnknownDatasetError`.
 
+The catalog covers the public Quiver surface exposed by the QuiverQuant MCP
+server, including the higher-tier datasets: SEC 13F institutional holdings
+(`sec13f`, `sec13f_changes`), patents (`patents_historical`, `patents_live`,
+`patent_drift`, `patent_momentum`), executive compensation
+(`executive_compensation`), the Quiver newsfeed (`quiver_news`), political beta
+(`political_beta_live`/`_historical`/`_bulk`), congressional legislation
+(`legislation`), corporate donors by ticker (`corporate_donors_historical`),
+and top shareholders (`top_shareholders`). Tier-2/enterprise datasets carry a
+`plan` hint and need an entitled token; a few have their PIT date columns left
+unset (`event_col`/`disclosure_col` = `None`) until they can be verified against
+a live entitled response — run `quiverfeed diagnose` with such a token to
+confirm and open a one-line catalog PR.
+
 Ticker-scoped endpoints use path parameters. They are URL-encoded into the
 endpoint path and are not also sent as query parameters:
 
